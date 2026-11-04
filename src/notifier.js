@@ -47,6 +47,41 @@ export class Notifier {
     }
   }
 
+  /**
+   * Envoi d'une alerte en cas de défaillance sur une route critique
+   */
+  async sendRouteAlert({ appName, routePath, url, status, error, latencyMs }) {
+    const title = `🚨 [${appName}] Route Défaillante : ${routePath}`;
+    const details = `Une anomalie a été détectée sur une route essentielle :\n` +
+                    `- Route : ${routePath}\n` +
+                    `- URL : ${url}\n` +
+                    `- Statut : ${status || 'Erreur réseau / timeout'}\n` +
+                    `- Latence : ${latencyMs ? latencyMs + 'ms' : 'N/A'}\n` +
+                    `- Diagnostic : ${error}`;
+    
+    if (this.discordUrl) {
+      await this.notifyDiscord({ title, isSuccess: false, appName, type: 'ROUTE_CHECK', details, timestamp: new Date().toISOString() });
+    }
+    if (this.telegramToken && this.telegramChatId) {
+      await this.notifyTelegram({ title, isSuccess: false, appName, type: 'ROUTE_CHECK', details, timestamp: new Date().toISOString() });
+    }
+  }
+
+  /**
+   * Envoi d'une notification de rétablissement
+   */
+  async sendRecoveryAlert({ appName, routePath, url }) {
+    const title = `✅ [${appName}] Rétablissement : ${routePath}`;
+    const details = `La route refonctionne normalement (HTTP 200 OK) :\n- Route : ${routePath}\n- URL : ${url}`;
+    
+    if (this.discordUrl) {
+      await this.notifyDiscord({ title, isSuccess: true, appName, type: 'RECOVERY', details, timestamp: new Date().toISOString() });
+    }
+    if (this.telegramToken && this.telegramChatId) {
+      await this.notifyTelegram({ title, isSuccess: true, appName, type: 'RECOVERY', details, timestamp: new Date().toISOString() });
+    }
+  }
+
   async notifyDiscord({ title, isSuccess, appName, type, details, screenshotPath, metrics, timestamp }) {
     try {
       const color = isSuccess ? 3066993 : 15158332; // Vert ou Rouge
