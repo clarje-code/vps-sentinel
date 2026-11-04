@@ -46,8 +46,30 @@
         "max_latency_ms": 1000
       },
       "critical_routes": [
-        { "path": "/login", "expected_status": 200 }
+        { "path": "/login", "expected_status": 200 },
+        { "path": "/annuaire-ccci", "expected_status": 200 }
       ]
+    },
+    {
+      "id": "annuaire-ccci",
+      "name": "Annuaire CCCI",
+      "enabled": true,
+      "base_url": "https://annuaire-ccci.com",
+      "coolify": {
+        "app_uuid": "zoiamfry4cvpiq8cl5cvqhot"
+      },
+      "healthcheck": {
+        "endpoint": "/up",
+        "expected_status": 200,
+        "max_latency_ms": 1000
+      },
+      "critical_routes": [
+        { "path": "/", "expected_status": 200 },
+        { "path": "/adherents", "expected_status": 200 },
+        { "path": "/agences", "expected_status": 200 },
+        { "path": "/connexion", "expected_status": 200 }
+      ]
+    }
     }
   ]
 }
