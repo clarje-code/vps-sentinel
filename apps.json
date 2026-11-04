@@ -70,6 +70,5 @@
         { "path": "/connexion", "expected_status": 200 }
       ]
     }
-    }
   ]
 }
