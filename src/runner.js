@@ -85,8 +85,15 @@ export class TestRunner {
           detailsSummary.push(`✅ Playwright E2E : Tous les scénarios fonctionnels ont réussi.`);
         } catch (pwError) {
           isSuccess = false;
-          detailsSummary.push(`❌ Playwright E2E : Des scénarios ont échoué.`);
-          console.error(`[Playwright Error]`, pwError.stdout || pwError.message);
+          const output = pwError.stdout || pwError.message || '';
+          const failureLines = output
+            .split('\n')
+            .filter(l => l.includes('Error:') || l.includes('Timeout') || l.includes('failed') || l.includes('›'))
+            .slice(0, 3)
+            .map(l => l.trim())
+            .join(' | ');
+          detailsSummary.push(`❌ Playwright E2E : Des scénarios ont échoué.${failureLines ? ' (' + failureLines.substring(0, 200) + ')' : ''}`);
+          console.error(`[Playwright Error]`, output);
           
           // Recherche d'une capture d'écran d'échec
           failureScreenshot = this.findLatestScreenshot();

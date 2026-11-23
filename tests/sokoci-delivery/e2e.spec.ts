@@ -41,14 +41,20 @@ test.describe('SOKOCI Delivery - Banc Centralisé VPS Sentinel', () => {
   });
 
   test('Test 2 : Parcours Authentification & Dashboard', async ({ page }) => {
-    await page.goto(`${APP_URL}/login`, { waitUntil: 'networkidle' });
+    await page.goto(`${APP_URL}/login`, { waitUntil: 'domcontentloaded' });
 
-    await page.locator('input[type="email"], input[name="email"]').first().fill(TEST_EMAIL);
-    await page.locator('input[type="password"]').first().fill(TEST_PASSWORD);
+    const emailInput = page.locator('input[type="email"], input[name="email"]').first();
+    await expect(emailInput).toBeVisible({ timeout: 10000 });
+    await emailInput.fill(TEST_EMAIL);
+
+    const passwordInput = page.locator('input[type="password"]').first();
+    await expect(passwordInput).toBeVisible({ timeout: 5000 });
+    await passwordInput.fill(TEST_PASSWORD);
     
+    const submitBtn = page.locator('button[type="submit"]').first();
     await Promise.all([
-      page.locator('button[type="submit"]').first().click(),
-      page.waitForResponse(r => r.url().includes('/login') && r.request().method() === 'POST').catch(() => null)
+      page.waitForResponse(r => r.url().includes('/login') && r.request().method() === 'POST', { timeout: 10000 }).catch(() => null),
+      submitBtn.click(),
     ]);
 
     await page.waitForTimeout(2000);
