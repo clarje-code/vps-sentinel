@@ -12,7 +12,7 @@ WORKDIR /app
 
 # Dépendances Node.js
 COPY package*.json ./
-RUN npm install
+RUN npm install && npx playwright install chromium
 
 # Copie du code source
 COPY . .
